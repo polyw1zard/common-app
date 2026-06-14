@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#d11414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="COMMON">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>COMMON</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=Barlow:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ec; --panel:#fbf9f5; --surface:#ece8e1; --raised:#f0ece5;
+  --line:#ddd7cd; --linemid:#c9c2b5;
+  --text:#3a3631; --dim:#8f877b; --mid:#6b6459; --bright:#1a1714;
+  --red:#d11414; --red-dim:#a01010; --white:#ffffff;
+  --green:#1a9e54; --amber:#c47a10;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-weight:300;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom));
+  padding-top:env(safe-area-inset-top);
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(209,20,20,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(209,20,20,.04) 1px,transparent 1px),
+    linear-gradient(rgba(209,20,20,.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(209,20,20,.015) 1px,transparent 1px);
+  background-size:64px 64px,64px 64px,16px 16px,16px 16px;
+}
+.container{max-width:680px;margin:0 auto;position:relative;z-index:1}
+
+/* HEADER */
+.hdr{background:var(--panel);border-bottom:1px solid var(--line);padding:1.25rem 1.25rem 1rem;overflow:hidden;position:relative}
+.hdr::after{content:'£';position:absolute;top:50%;right:-.5rem;transform:translateY(-50%);font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:5.5rem;color:transparent;-webkit-text-stroke:1.5px rgba(209,20,20,.1);pointer-events:none;user-select:none;line-height:1}
+.hdr-tag{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.2em;color:var(--red);margin-bottom:.4rem;display:flex;align-items:center;gap:.5rem}
+.hdr-tag::before{content:'';width:16px;height:2px;background:var(--red);display:inline-block}
+.hdr-h1{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.8rem;line-height:.92;color:var(--bright);letter-spacing:.02em}
+.hdr-h1 em{font-style:normal;color:var(--red)}
+
+/* TABS / VIEWS */
+.view{display:none;animation:fade .2s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* BOTTOM NAV */
+.nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--panel);
+  border-top:2px solid var(--red);display:flex;
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -6px 20px rgba(0,0,0,.1);
+}
+.nav-btn{
+  flex:1;background:none;border:none;padding:.7rem .4rem;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);
+  transition:color .15s;
+}
+.nav-btn.active{color:var(--red)}
+.nav-ico{font-size:1.2rem;line-height:1}
+.nav-lbl{font-family:'IBM Plex Mono',monospace;font-size:.5rem;letter-spacing:.06em;text-transform:uppercase}
+
+/* SECTION TITLE */
+.section-title{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin:1rem 0 .9rem;display:flex;align-items:center;gap:.5rem}
+.section-title::before{content:'//';color:var(--red);font-weight:500}
+.section-total{margin-left:auto;color:var(--red);font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600}
+
+.pad{padding:1rem 1.25rem}
+
+/* INCOME BLOCK */
+.income-block{background:var(--panel);padding:1.1rem 1.25rem;border-bottom:1px solid var(--line)}
+.income-label{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.15em;color:var(--dim);text-transform:uppercase;margin-bottom:.4rem}
+.income-val{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:2.4rem;color:var(--red);line-height:1;margin-bottom:.7rem}
+
+/* SLIDERS */
+.slider{margin-bottom:1rem}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.45rem}
+.slider-name{font-size:.9rem;color:var(--text);font-weight:400}
+.slider-name .sub{font-size:.66rem;color:var(--dim);display:block;margin-top:1px}
+.slider-amt{font-family:'IBM Plex Mono',monospace;font-size:.95rem;font-weight:600;color:var(--red);min-width:58px;text-align:right}
+.range-wrap{position:relative;height:24px;display:flex;align-items:center}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;outline:none;cursor:pointer;background:var(--surface);margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:var(--red);cursor:pointer;border:3px solid var(--white);box-shadow:0 0 0 1px var(--red),0 2px 6px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--red);cursor:pointer;border:3px solid var(--white);box-shadow:0 0 0 1px var(--red),0 2px 6px rgba(0,0,0,.2)}
+.range-fill{position:absolute;left:0;height:4px;border-radius:2px;background:var(--red);pointer-events:none}
+.cat-fixed .range-fill{background:var(--amber)}
+.cat-fixed input[type=range]::-webkit-slider-thumb{border-color:var(--white);background:var(--amber);box-shadow:0 0 0 1px var(--amber),0 2px 6px rgba(0,0,0,.2)}
+.cat-fixed input[type=range]::-moz-range-thumb{border-color:var(--white);background:var(--amber)}
+.cat-save .range-fill{background:var(--green)}
+.cat-save input[type=range]::-webkit-slider-thumb{border-color:var(--white);background:var(--green);box-shadow:0 0 0 1px var(--green),0 2px 6px rgba(0,0,0,.2)}
+.cat-save input[type=range]::-moz-range-thumb{border-color:var(--white);background:var(--green)}
+
+.divider{height:1px;background:var(--line);margin:.5rem 0}
+
+/* VERDICT */
+.verdict{margin:1rem 0;padding:.85rem 1rem;border:1px solid;font-size:.82rem;line-height:1.55;border-radius:2px}
+.verdict-icon{font-weight:700;margin-right:.4rem}
+.verdict.good{border-color:rgba(26,158,84,.4);background:rgba(26,158,84,.06);color:#157a42}
+.verdict.warn{border-color:rgba(196,122,16,.4);background:rgba(196,122,16,.07);color:#9a5f0c}
+.verdict.over{border-color:rgba(209,20,20,.4);background:rgba(209,20,20,.07);color:var(--red-dim)}
+
+/* CARDS */
+.card{background:var(--panel);border:1px solid var(--line);padding:1rem;border-radius:2px;margin-bottom:.75rem}
+.card-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.6rem}
+.card-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;color:var(--bright);letter-spacing:.03em}
+.card-sub{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--red)}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:.75rem}
+.stat{background:var(--panel);padding:.9rem 1rem}
+.stat-val{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.7rem;line-height:1;color:var(--red)}
+.stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:.48rem;letter-spacing:.1em;color:var(--dim);margin-top:3px;text-transform:uppercase}
+.stat-note{font-size:.72rem;color:var(--dim);margin-top:.35rem;line-height:1.4}
+
+/* GOAL ROWS */
+.goal-row{display:flex;justify-content:space-between;font-size:.8rem;padding:.35rem 0;border-bottom:1px solid var(--line)}
+.goal-row:last-child{border-bottom:none}
+.goal-row .lbl{color:var(--mid)}
+.goal-row .val{font-family:'IBM Plex Mono',monospace;color:var(--red);font-weight:600}
+.goal-row .val.hl{color:var(--red);font-weight:700}
+
+/* PHASE BLOCKS */
+.phase-block{padding:.75rem 0;border-bottom:1px solid var(--line)}
+.phase-block:last-child{border-bottom:none}
+.phase-marker{display:flex;align-items:center;gap:.7rem;margin-bottom:.6rem}
+.phase-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.3rem;color:var(--white);background:var(--red);width:32px;height:32px;border-radius:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.phase-info{flex:1}
+.phase-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;color:var(--bright);letter-spacing:.03em}
+.phase-desc{font-size:.72rem;color:var(--mid);margin-top:1px;line-height:1.4}
+
+/* TIMELINE CHART */
+.timeline-chart{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--linemid);padding-bottom:0}
+.tl-bar{flex:1;display:flex;flex-direction:column-reverse;min-width:0;transition:height .4s ease}
+.tl-seg{width:100%}
+.tl-seg.cash{background:var(--red)}
+.tl-seg.lisa{background:var(--green)}
+.tl-seg.ss{background:var(--amber)}
+.tl-bar.milestone{position:relative}
+.tl-bar.milestone::after{content:'';position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--bright)}
+.timeline-axis{display:flex;justify-content:space-between;margin-top:.4rem;font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:var(--dim)}
+.timeline-legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--line)}
+.leg{display:flex;align-items:center;gap:.4rem;font-size:.68rem;color:var(--mid)}
+.leg-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.tl-event{font-size:.74rem;line-height:1.5;color:var(--text);padding-left:.5rem;border-left:2px solid var(--red);margin-top:.5rem}
+.tl-flag{font-family:'IBM Plex Mono',monospace;font-size:.56rem;color:var(--red);font-weight:600;display:block;letter-spacing:.05em}
+
+/* TRACKER */
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.filter-btn{font-family:'IBM Plex Mono',monospace;font-size:.6rem;padding:5px 11px;border-radius:2px;border:1px solid var(--line);background:transparent;color:var(--mid);cursor:pointer;letter-spacing:.04em}
+.filter-btn.active{background:var(--red);color:var(--white);border-color:var(--red)}
+.progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:1.1rem;font-size:.78rem;color:var(--mid)}
+.progress-bar{flex:1;height:5px;border-radius:3px;background:var(--surface);overflow:hidden}
+.progress-fill{height:100%;background:var(--red);width:0;transition:width .4s ease}
+.task{display:flex;gap:10px;align-items:flex-start;padding:.7rem 0;border-bottom:1px solid var(--line);cursor:pointer}
+.task:last-child{border-bottom:none}
+.task.done .task-text{text-decoration:line-through;color:var(--dim)}
+.task.done .checkbox{background:var(--red);border-color:var(--red)}
+.task.done .checkbox::after{content:'✓';color:var(--white);font-size:11px}
+.checkbox{width:18px;height:18px;border-radius:3px;border:1px solid var(--linemid);background:var(--panel);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-body{flex:1}
+.task-text{font-size:.85rem;line-height:1.45;color:var(--text)}
+.task-text b{font-weight:500;color:var(--bright)}
+.task-note{font-size:.7rem;color:var(--dim);margin-top:2px;line-height:1.4}
+.task-meta{display:flex;gap:6px;align-items:center;margin-top:4px}
+.task-tag{font-family:'IBM Plex Mono',monospace;font-size:.46rem;letter-spacing:.06em;padding:1px 5px;border:1px solid;text-transform:uppercase;border-radius:2px}
+.t-amz{border-color:var(--amber);color:var(--amber)}
+.t-dig{border-color:var(--green);color:var(--green)}
+.t-plat{border-color:var(--red);color:var(--red)}
+.t-car{border-color:var(--red-dim);color:var(--red-dim)}
+.t-prop{border-color:#7c3aed;color:#7c3aed}
+.t-vid{border-color:var(--mid);color:var(--mid)}
+.task-when{font-family:'IBM Plex Mono',monospace;font-size:.5rem;color:var(--dim)}
+
+/* DASHBOARD */
+.dash-hero{background:var(--red);color:var(--white);padding:1.25rem;border-radius:3px;margin-bottom:.75rem;position:relative;overflow:hidden}
+.dash-hero::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border:1px solid rgba(255,255,255,.15);border-radius:50%}
+.dash-hero-lbl{font-family:'IBM Plex Mono',monospace;font-size:.52rem;letter-spacing:.15em;opacity:.8;text-transform:uppercase;margin-bottom:.3rem}
+.dash-hero-val{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:2.6rem;line-height:1}
+.dash-hero-sub{font-size:.78rem;opacity:.85;margin-top:.3rem}
+.mini-action{display:flex;gap:10px;align-items:flex-start;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.82rem;line-height:1.4}
+.mini-action:last-child{border-bottom:none}
+.mini-dot{width:7px;height:7px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px}
+.mini-action b{font-weight:500;color:var(--bright)}
+
+/* DATA ENTRY */
+.input-row{display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--line)}
+.input-row label{font-size:.85rem;color:var(--text)}
+.input-row label .sub{font-size:.66rem;color:var(--dim);display:block;margin-top:1px}
+.num-input{font-family:'IBM Plex Mono',monospace;font-size:.95rem;font-weight:600;color:var(--red);background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:.4rem .6rem;width:110px;text-align:right;-moz-appearance:textfield}
+.num-input::-webkit-outer-spin-button,.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num-input:focus{outline:none;border-color:var(--red)}
+
+/* RESET / SAVE INDICATOR */
+.reset-btn{display:block;margin:1.25rem auto .5rem;background:transparent;border:1px solid var(--line);color:var(--dim);font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.1em;padding:.6rem 1.5rem;border-radius:2px;cursor:pointer;text-transform:uppercase}
+.reset-btn:active{background:var(--surface);color:var(--red)}
+.save-toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bright);color:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.05em;padding:.55rem 1.1rem;border-radius:20px;opacity:0;transition:all .3s;z-index:300;pointer-events:none}
+.save-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot-note{text-align:center;font-size:.66rem;color:var(--dim);padding:0 2rem 1.5rem;line-height:1.5}
+
+/* SUMMARY BAR (finance view only) */
+.summary-bar{position:fixed;bottom:calc(60px + env(safe-area-inset-bottom));left:0;right:0;z-index:150;background:var(--panel);border-top:2px solid var(--red);padding:.7rem 1.25rem;box-shadow:0 -4px 16px rgba(0,0,0,.08);display:none}
+.summary-bar.show{display:block}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;max-width:680px;margin:0 auto}
+.sum-cell{text-align:center}
+.sum-val{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.35rem;line-height:1;color:var(--red)}
+.sum-val.over{text-decoration:underline}
+.sum-lbl{font-family:'IBM Plex Mono',monospace;font-size:.46rem;letter-spacing:.08em;color:var(--dim);margin-top:2px;text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="hdr">
+    <div class="hdr-tag" id="hdr-tag">COMMON · DASHBOARD</div>
+    <div class="hdr-h1" id="hdr-title">FIVE YEAR<br><em>PLAN</em></div>
+  </div>
+
+  <!-- ════════ DASHBOARD VIEW ════════ -->
+  <div class="view active" id="view-dash">
+    <div class="pad">
+      <div class="dash-hero">
+        <div class="dash-hero-lbl">5-Year net worth target (savings + investments)</div>
+        <div class="dash-hero-val" id="dash-networth">£0</div>
+        <div class="dash-hero-sub" id="dash-networth-sub">Across LISA, Cash ISA, S&S ISA + redirected rent</div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-val" id="dash-saverate">£0</div><div class="stat-lbl">Saving / month</div></div>
+        <div class="stat"><div class="stat-val" id="dash-disposable">£0</div><div class="stat-lbl">Disposable / month</div></div>
+        <div class="stat"><div class="stat-val" id="dash-home-mo">30</div><div class="stat-lbl">Months to own home</div></div>
+        <div class="stat"><div class="stat-val" id="dash-progress">0%</div><div class="stat-lbl">Action plan done</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">NEXT UP</div><div class="card-sub">TOP 3 ACTIONS</div></div>
+        <div id="dash-next"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">SAVINGS POTS</div><div class="card-sub">CURRENT BALANCES</div></div>
+        <div class="goal-row"><span class="lbl">LISA (Moneybox)</span><span class="val hl" id="dash-bal-lisa">£0</span></div>
+        <div class="goal-row"><span class="lbl">Cash ISA (Trading 212)</span><span class="val hl" id="dash-bal-cash">£0</span></div>
+        <div class="goal-row"><span class="lbl">S&S ISA (Trading 212)</span><span class="val hl" id="dash-bal-ss">£0</span></div>
+        <div class="goal-row"><span class="lbl">Total saved so far</span><span class="val hl" id="dash-bal-total">£0</span></div>
+        <div class="foot-note" style="padding:.6rem 0 0;text-align:left">Update these in the Balances tab →</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ FINANCE VIEW ════════ -->
+  <div class="view" id="view-finance">
+    <div class="income-block">
+      <div class="income-label">Monthly take-home (after tax, NI, student loan)</div>
+      <div class="income-val">£<span id="income-display">3,500</span></div>
+      <div class="range-wrap"><div class="range-fill" id="income-fill"></div><input type="range" id="income" min="2500" max="5500" value="3500" step="50"></div>
+    </div>
+
+    <div class="pad cat-fixed">
+      <div class="section-title">Fixed Costs <span class="section-total" id="fixed-total">£0</span></div>
+      <div class="slider" data-key="rent"><div class="slider-head"><div class="slider-name">Rent<span class="sub">Target Worcester area</span></div><div class="slider-amt">£800</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="400" max="1300" value="800" step="25"></div></div>
+      <div class="slider" data-key="bills"><div class="slider-head"><div class="slider-name">Utilities + broadband<span class="sub">Gas, elec, water, internet</span></div><div class="slider-amt">£110</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="300" value="110" step="5"></div></div>
+      <div class="slider" data-key="ctax"><div class="slider-head"><div class="slider-name">Council tax<span class="sub">Single person 25% discount</span></div><div class="slider-amt">£80</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="250" value="80" step="5"></div></div>
+      <div class="slider" data-key="food"><div class="slider-head"><div class="slider-name">Groceries<span class="sub">Cooking at home</span></div><div class="slider-amt">£200</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="500" value="200" step="10"></div></div>
+      <div class="slider" data-key="insurance"><div class="slider-head"><div class="slider-name">Car insurance<span class="sub">BMW 1 Series · new driver · telematics</span></div><div class="slider-amt">£110</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="350" value="110" step="5"></div></div>
+      <div class="slider" data-key="petrol"><div class="slider-head"><div class="slider-name">Petrol<span class="sub">~40–50 miles/week</span></div><div class="slider-amt">£100</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="300" value="100" step="5"></div></div>
+      <div class="slider" data-key="carmaint"><div class="slider-head"><div class="slider-name">Car tax + maintenance<span class="sub">Road tax + servicing buffer</span></div><div class="slider-amt">£65</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="200" value="65" step="5"></div></div>
+      <div class="slider" data-key="phone"><div class="slider-head"><div class="slider-name">Phone<span class="sub">SIM only</span></div><div class="slider-amt">£20</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="80" value="20" step="5"></div></div>
+      <div class="slider" data-key="subs"><div class="slider-head"><div class="slider-name">Subscriptions<span class="sub">Spotify, Netflix, etc.</span></div><div class="slider-amt">£25</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="120" value="25" step="5"></div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="pad cat-save">
+      <div class="section-title">Savings &amp; Investment <span class="section-total" id="save-total">£0</span></div>
+      <div class="slider" data-key="lisa"><div class="slider-head"><div class="slider-name">LISA — Moneybox<span class="sub">Own home + 25% bonus · £333 caps it</span></div><div class="slider-amt">£333</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="333" value="333" step="1"></div></div>
+      <div class="slider" data-key="cashisa"><div class="slider-head"><div class="slider-name">Cash ISA — Trading 212<span class="sub">BTL deposit · liquid · 4.62%</span></div><div class="slider-amt">£492</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="1000" value="492" step="10"></div></div>
+      <div class="slider" data-key="ssisa"><div class="slider-head"><div class="slider-name">S&amp;S ISA — Trading 212<span class="sub">Long-term · VWRP AutoInvest</span></div><div class="slider-amt">£300</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="800" value="300" step="10"></div></div>
+      <div class="slider" data-key="common"><div class="slider-head"><div class="slider-name">COMMON business buffer<span class="sub">Starling/Monzo · working capital</span></div><div class="slider-amt">£100</div></div><div class="range-wrap"><div class="range-fill"></div><input type="range" min="0" max="500" value="100" step="10"></div></div>
+
+      <div class="verdict good" id="verdict"><span class="verdict-icon">✓</span><span id="verdict-text"></span></div>
+      <button class="reset-btn" id="reset">⟲ Reset budget to defaults</button>
+    </div>
+  </div>
+
+  <!-- ════════ TIMELINE VIEW ════════ -->
+  <div class="view" id="view-timeline">
+    <div class="pad">
+      <div class="card">
+        <div class="card-head"><div class="card-title">SAVINGS TIMELINE</div><div class="card-sub">60-MONTH · 2 PHASES</div></div>
+
+        <div class="phase-block">
+          <div class="phase-marker"><span class="phase-num">01</span><div class="phase-info"><div class="phase-name">OWN HOME — Month 30</div><div class="phase-desc">LISA + bonus + Cash ISA fund your residential deposit</div></div></div>
+          <div class="goal-row"><span class="lbl">LISA contributions (30 mo)</span><span class="val" id="g-lisa-c">£0</span></div>
+          <div class="goal-row"><span class="lbl">Government bonus (25%)</span><span class="val hl" id="g-lisa-b">£0</span></div>
+          <div class="goal-row"><span class="lbl">Cash ISA saved (30 mo)</span><span class="val" id="g-cash-30">£0</span></div>
+          <div class="goal-row"><span class="lbl">Own home deposit ready</span><span class="val hl" id="g-home-total">£0</span></div>
+          <div class="goal-row"><span class="lbl">Buys a fixer-upper around</span><span class="val" id="g-home-price">£0</span></div>
+        </div>
+
+        <div class="phase-block">
+          <div class="phase-marker"><span class="phase-num">02</span><div class="phase-info"><div class="phase-name">BUY-TO-LET — Month 60</div><div class="phase-desc">Rent redirected after you own. BTL deposit builds faster.</div></div></div>
+          <div class="goal-row"><span class="lbl">Cash ISA phase 2 (mo 31–60)</span><span class="val" id="g-cash-60">£0</span></div>
+          <div class="goal-row"><span class="lbl">+ Rent redirected (after buying)</span><span class="val hl" id="g-rent-redir">£0</span></div>
+          <div class="goal-row"><span class="lbl">BTL deposit ready</span><span class="val hl" id="g-btl-total">£0</span></div>
+          <div class="goal-row"><span class="lbl">Funds a BTL purchase around</span><span class="val" id="g-btl-price">£0</span></div>
+        </div>
+
+        <div class="phase-block" style="border:none;padding-bottom:0">
+          <div class="goal-row" style="border-top:1px solid var(--line);padding-top:.6rem"><span class="lbl">S&amp;S ISA after 60 mo (+7%/yr)</span><span class="val" id="g-ss-60">£0</span></div>
+          <div class="goal-row"><span class="lbl">Total net worth built (5 yr)</span><span class="val hl" id="g-networth">£0</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title">CUMULATIVE SAVINGS</div><div class="card-sub">60 MONTHS</div></div>
+        <div class="timeline-chart" id="timeline-chart"></div>
+        <div class="timeline-axis"><span>Now</span><span>Yr1</span><span>Yr2</span><span>Mo30</span><span>Yr4</span><span>Mo60</span></div>
+        <div class="timeline-legend">
+          <span class="leg"><span class="leg-dot" style="background:var(--red)"></span>Cash / deposits</span>
+          <span class="leg"><span class="leg-dot" style="background:var(--green)"></span>LISA + bonus</span>
+          <span class="leg"><span class="leg-dot" style="background:var(--amber)"></span>S&amp;S ISA</span>
+        </div>
+        <div class="tl-event"><span class="tl-flag">▼ MONTH 30</span> Buy own home — LISA + Cash ISA deployed, rent redirected into BTL fund</div>
+        <div class="tl-event"><span class="tl-flag">▼ MONTH 60</span> BTL deposit ready — buy investment property, or sell renovated home from strength</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════ TRACKER VIEW ════════ -->
+  <div class="view" id="view-tracker">
+    <div class="pad">
+      <div class="progress-wrap"><span id="prog-label">0 of 0 done</span><div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div></div>
+      <div class="filter-bar" id="filter-bar"></div>
+      <div id="task-list"></div>
+    </div>
+  </div>
+
+  <!-- ════════ BALANCES VIEW ════════ -->
+  <div class="view" id="view-balances">
+    <div class="pad">
+      <div class="section-title">Update your balances</div>
+      <div class="card">
+        <div class="input-row"><label>LISA balance<span class="sub">Moneybox — incl. bonus received</span></label><input type="number" class="num-input" id="in-lisa" placeholder="0"></div>
+        <div class="input-row"><label>Cash ISA balance<span class="sub">Trading 212 — BTL deposit pot</span></label><input type="number" class="num-input" id="in-cash" placeholder="0"></div>
+        <div class="input-row"><label>S&S ISA value<span class="sub">Trading 212</span></label><input type="number" class="num-input" id="in-ss" placeholder="0"></div>
+        <div class="input-row"><label>COMMON revenue this month<span class="sub">Amazon + digital, gross</span></label><input type="number" class="num-input" id="in-common" placeholder="0"></div>
+      </div>
+      <div class="section-title">Your actual monthly income</div>
+      <div class="card">
+        <div class="input-row"><label>Take-home this month<span class="sub">Overrides the slider on dashboard</span></label><input type="number" class="num-input" id="in-income" placeholder="3500"></div>
+      </div>
+      <div class="foot-note">Everything you enter is saved on this device automatically. Nothing leaves your phone.</div>
+      <button class="reset-btn" id="clear-data">⟲ Clear all saved data</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- SUMMARY BAR -->
+<div class="summary-bar" id="summary-bar">
+  <div class="summary-grid">
+    <div class="sum-cell"><div class="sum-val" id="bar-fixed">£0</div><div class="sum-lbl">Fixed</div></div>
+    <div class="sum-cell"><div class="sum-val" id="bar-save">£0</div><div class="sum-lbl">Saved</div></div>
+    <div class="sum-cell"><div class="sum-val" id="bar-left">£0</div><div class="sum-lbl">Disposable</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" data-view="dash"><span class="nav-ico">◆</span><span class="nav-lbl">Home</span></button>
+  <button class="nav-btn" data-view="finance"><span class="nav-ico">£</span><span class="nav-lbl">Budget</span></button>
+  <button class="nav-btn" data-view="timeline"><span class="nav-ico">▦</span><span class="nav-lbl">Timeline</span></button>
+  <button class="nav-btn" data-view="tracker"><span class="nav-ico">✓</span><span class="nav-lbl">Actions</span></button>
+  <button class="nav-btn" data-view="balances"><span class="nav-ico">⊞</span><span class="nav-lbl">Balances</span></button>
+</div>
+
+<div class="save-toast" id="toast">Saved</div>
+
+<script>
+(function(){
+  'use strict';
+  const STORE_KEY = 'common_app_v1';
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString();
+
+  // ── STATE ──
+  let state = {
+    budget: { income:3500, rent:800, bills:110, ctax:80, food:200, insurance:110, petrol:100, carmaint:65, phone:20, subs:25, lisa:333, cashisa:492, ssisa:300, common:100 },
+    balances: { lisa:0, cash:0, ss:0, common:0, income:0 },
+    doneTasks: []
+  };
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORE_KEY);
+      if(raw){
+        const saved = JSON.parse(raw);
+        state.budget   = Object.assign(state.budget, saved.budget||{});
+        state.balances = Object.assign(state.balances, saved.balances||{});
+        state.doneTasks = saved.doneTasks||[];
+      }
+    }catch(e){ console.warn('load failed', e); }
+  }
+  let toastTimer;
+  function save(){
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+      const t = $('toast'); t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>t.classList.remove('show'), 1200);
+    }catch(e){ console.warn('save failed', e); }
+  }
+
+  // ── TASKS DATA ──
+  const TASKS = [
+    {id:'amz1', stream:'AMAZON', tag:'t-amz', text:'Open Amazon Seller Account', note:'sellercentral.amazon.co.uk — individual first', when:'NOW'},
+    {id:'mic1', stream:'VLOG', tag:'t-vid', text:'Order lav mic', note:'Rode SC7 or DJI Mic Mini ~£25–30 USB-C', when:'NOW'},
+    {id:'lisa1', stream:'FINANCE', tag:'t-prop', text:'Open Moneybox LISA', note:'£1 starts the 12-month clock · 25% bonus', when:'NOW'},
+    {id:'t212', stream:'FINANCE', tag:'t-prop', text:'Open Trading 212 Cash ISA + S&S ISA', note:'Cash ISA = BTL pot · S&S = VWRP', when:'NOW'},
+    {id:'cert1', stream:'CAREER', tag:'t-car', text:'Enrol AWS SAA-C03 or Azure AZ-104', note:'1hr/day → pass in 10–12 weeks · ~£150', when:'NOW'},
+    {id:'sav1', stream:'FINANCE', tag:'t-prop', text:'Property Deposit standing order', note:'Dedicated account · treat it as a bill', when:'NOW'},
+    {id:'ep1', stream:'VLOG', tag:'t-vid', text:'Film Episode 1 — build overview', note:'No script. Phone + lav mic. One afternoon.', when:'WK1'},
+    {id:'kit1', stream:'AMAZON', tag:'t-amz', text:'Finalise Kit 01 + place sample order', note:'Lock BOM, order one AliExpress sample', when:'WK2'},
+    {id:'dom1', stream:'PLATFORM', tag:'t-plat', text:'Register domain + platform', note:'BOM pages + affiliate links live here', when:'WK2'},
+    {id:'li1', stream:'CAREER', tag:'t-car', text:'Update LinkedIn — quantified impact', note:'Specific tech + numbers. Recruiters search.', when:'WK1'},
+    {id:'ep2', stream:'VLOG', tag:'t-vid', text:'Film Episode 2 — X axis, part numbers', note:'Every number = affiliate link + SEO', when:'WK3'},
+    {id:'list1', stream:'AMAZON', tag:'t-amz', text:'Build Kit 01 listing', note:'Photos, copy, keywords — ready for stock', when:'MO1'},
+    {id:'exam1', stream:'CAREER', tag:'t-car', text:'Book cloud cert exam (hard deadline)', note:'A booked date forces the study', when:'MO1'},
+    {id:'rob', stream:'PROPERTY', tag:'t-prop', text:'Read Rob Dix property book', note:'+ The Property Podcast on commute', when:'MO1'},
+    {id:'golive', stream:'AMAZON', tag:'t-amz', text:'Kit 01 live FBM — first sale in 60 days', note:'Quality check stock, activate listing', when:'MO1'},
+    {id:'rev5', stream:'AMAZON', tag:'t-amz', text:'Kit 01 — hit 5 reviews', note:'Email follow-up after every sale', when:'MO3'},
+    {id:'kit2s', stream:'AMAZON', tag:'t-amz', text:'Source Kit 02 samples', note:'Dial indicator, parallels, square', when:'MO3'},
+    {id:'cons1', stream:'AMAZON', tag:'t-amz', text:'First consumable on FBA', note:'Nozzle or PTFE — lightweight, repeat buy', when:'MO3'},
+    {id:'aff1', stream:'PLATFORM', tag:'t-plat', text:'Affiliate links on every BOM page', note:'Amazon Associates + Mouser', when:'MO3'},
+    {id:'salneg', stream:'CAREER', tag:'t-car', text:'Salary conversation with cert in hand', note:'Target £50–52k. Market data as leverage.', when:'MO3'},
+    {id:'broker', stream:'PROPERTY', tag:'t-prop', text:'Book BTL mortgage broker consult', note:'Understand borrowing capacity now', when:'MO3'},
+    {id:'fba1', stream:'AMAZON', tag:'t-amz', text:'Move Kit 01 to FBA if 1–2 sales/day', note:'Removes fulfilment time', when:'MO5'},
+    {id:'cnc', stream:'AMAZON', tag:'t-amz', text:'List HG25 rails + SFU2005 kits', note:'£28–37 gross/unit. Build validates quality.', when:'MO6'},
+    {id:'plans', stream:'DIGITAL', tag:'t-dig', text:'CNC build plans package live', note:'DXF+BOM+notes £45–65 · 100% margin', when:'MO6'},
+    {id:'chips', stream:'VLOG', tag:'t-vid', text:'Film first chips episode', note:'Closes build arc, drives plan sales', when:'MO6'},
+    {id:'spv', stream:'PROPERTY', tag:'t-prop', text:'Set up property Ltd company SPV', note:'~£50 Companies House · holding vehicle', when:'MO6'},
+    {id:'ltd', stream:'CAREER', tag:'t-car', text:'Set up Ltd company for COMMON', note:'Before salary hits £57k · 19% vs 40% tax', when:'MO10'},
+    {id:'audit', stream:'DIGITAL', tag:'t-dig', text:'Year 1 audit + plan year 2', note:'What sold, what didn\'t. Be ruthless.', when:'MO12'},
+    {id:'btl', stream:'PROPERTY', tag:'t-prop', text:'First BTL purchase via SPV', note:'£80–110k · 6–7% yield area', when:'YR2'}
+  ];
+  const STREAMS = ['ALL','AMAZON','DIGITAL','PLATFORM','CAREER','PROPERTY','VLOG','FINANCE'];
+  let activeFilter = 'ALL';
+
+  function getSlider(key){ return document.querySelector(`#view-finance .slider[data-key="${key}"] input`); }
+  function updateFill(input){
+    const pct = ((+input.value - +input.min)/(+input.max - +input.min))*100;
+    const f = input.parentElement.querySelector('.range-fill'); if(f) f.style.width = pct+'%';
+  }
+
+  // ── RENDER FINANCE ──
+  function renderFinance(){
+    const b = state.budget;
+    const inc = b.income;
+    $('income-display').textContent = fmt(inc);
+    $('income-fill').style.width = ((inc-2500)/(5500-2500))*100 + '%';
+
+    const fixedKeys = ['rent','bills','ctax','food','insurance','petrol','carmaint','phone','subs'];
+    const saveKeys  = ['lisa','cashisa','ssisa','common'];
+    [...fixedKeys, ...saveKeys].forEach(k=>{
+      const inp = getSlider(k); if(!inp) return;
+      inp.value = b[k];
+      inp.closest('.slider').querySelector('.slider-amt').textContent = '£'+fmt(b[k]);
+      updateFill(inp);
+    });
+
+    const fixed = fixedKeys.reduce((s,k)=>s+b[k],0);
+    const saved = saveKeys.reduce((s,k)=>s+b[k],0);
+    const disp  = inc - fixed - saved;
+
+    $('fixed-total').textContent = '£'+fmt(fixed);
+    $('save-total').textContent  = '£'+fmt(saved);
+    $('bar-fixed').textContent = '£'+fmt(fixed);
+    $('bar-save').textContent  = '£'+fmt(saved);
+    const bl = $('bar-left'); bl.textContent='£'+fmt(disp); bl.classList.toggle('over', disp<0);
+
+    const v=$('verdict'), vt=$('verdict-text');
+    if(disp<0){ v.className='verdict over'; v.querySelector('.verdict-icon').textContent='✗'; vt.innerHTML=`<strong>Over budget by £${fmt(Math.abs(disp))}/month.</strong> Reduce a slider or increase income.`; }
+    else if(disp<400){ v.className='verdict warn'; v.querySelector('.verdict-icon').textContent='→'; vt.innerHTML=`<strong>£${fmt(disp)}/month disposable.</strong> Lean — thin margin for holidays and surprises. Fine if COMMON is building.`; }
+    else if(disp<=950){ v.className='verdict good'; v.querySelector('.verdict-icon').textContent='✓'; vt.innerHTML=`<strong>£${fmt(disp)}/month disposable.</strong> Healthy. Covers a Nigeria/Kenya trip, quality clothes, DIY, with room to spare.`; }
+    else { v.className='verdict warn'; v.querySelector('.verdict-icon').textContent='!'; vt.innerHTML=`<strong>£${fmt(disp)}/month disposable.</strong> More than your ~£406/mo real spend. Push surplus into the Cash ISA to hit the deposit faster.`; }
+
+    return {fixed, saved, disp};
+  }
+
+  // ── RENDER TIMELINE ──
+  function renderTimeline(){
+    const b = state.budget;
+    const r = 0.07/12;
+    const lisaC30 = b.lisa*30, lisaB30 = lisaC30*0.25, cash30 = b.cashisa*30;
+    const homeDep = lisaC30+lisaB30+cash30, homePrice = homeDep/0.10;
+    $('g-lisa-c').textContent='£'+fmt(lisaC30);
+    $('g-lisa-b').textContent='£'+fmt(lisaB30);
+    $('g-cash-30').textContent='£'+fmt(cash30);
+    $('g-home-total').textContent='£'+fmt(homeDep);
+    $('g-home-price').textContent='£'+fmt(homePrice);
+
+    const cashP2=b.cashisa*30, rentRedir=b.rent*30, btlDep=cashP2+rentRedir, btlPrice=btlDep/0.25;
+    $('g-cash-60').textContent='£'+fmt(cashP2);
+    $('g-rent-redir').textContent='£'+fmt(rentRedir);
+    $('g-btl-total').textContent='£'+fmt(btlDep);
+    $('g-btl-price').textContent='£'+fmt(btlPrice);
+
+    const ss60 = b.ssisa>0 ? b.ssisa*((Math.pow(1+r,60)-1)/r) : 0;
+    $('g-ss-60').textContent='£'+fmt(ss60);
+    $('g-networth').textContent='£'+fmt(homeDep+btlDep+ss60);
+
+    const chart=$('timeline-chart'); const STEP=5; let bars=[], maxT=0;
+    for(let m=STEP;m<=60;m+=STEP){
+      let cashVal, lisaVal, ssVal;
+      if(m<=30){ cashVal=b.cashisa*m; lisaVal=b.lisa*m*1.25; }
+      else { cashVal=(b.cashisa+b.rent)*(m-30); lisaVal=0; }
+      ssVal = b.ssisa>0 ? b.ssisa*((Math.pow(1+r,m)-1)/r) : 0;
+      const total=cashVal+lisaVal+ssVal; if(total>maxT)maxT=total;
+      bars.push({m,cashVal,lisaVal,ssVal,total,milestone:(m===30||m===60)});
+    }
+    chart.innerHTML = bars.map(bb=>{
+      const h=maxT>0?(bb.total/maxT*100):0;
+      const cH=bb.total>0?(bb.cashVal/bb.total*100):0;
+      const lH=bb.total>0?(bb.lisaVal/bb.total*100):0;
+      const sH=bb.total>0?(bb.ssVal/bb.total*100):0;
+      return `<div class="tl-bar ${bb.milestone?'milestone':''}" style="height:${h}%"><div class="tl-seg cash" style="height:${cH}%"></div><div class="tl-seg lisa" style="height:${lH}%"></div><div class="tl-seg ss" style="height:${sH}%"></div></div>`;
+    }).join('');
+  }
+
+  // ── RENDER TRACKER ──
+  function renderTracker(){
+    const fb=$('filter-bar');
+    fb.innerHTML = STREAMS.map(s=>`<button class="filter-btn ${s===activeFilter?'active':''}" data-f="${s}">${s}</button>`).join('');
+    fb.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{activeFilter=btn.dataset.f;renderTracker();}));
+
+    const list=$('task-list');
+    const shown = activeFilter==='ALL'?TASKS:TASKS.filter(t=>t.stream===activeFilter);
+    list.innerHTML = shown.map(t=>{
+      const done = state.doneTasks.includes(t.id);
+      return `<div class="task ${done?'done':''}" data-id="${t.id}">
+        <div class="checkbox"></div>
+        <div class="task-body">
+          <div class="task-text"><b>${t.text}</b></div>
+          <div class="task-note">${t.note}</div>
+          <div class="task-meta"><span class="task-tag ${t.tag}">${t.stream}</span><span class="task-when">${t.when}</span></div>
+        </div></div>`;
+    }).join('');
+    list.querySelectorAll('.task').forEach(el=>el.addEventListener('click',()=>{
+      const id=el.dataset.id;
+      const i=state.doneTasks.indexOf(id);
+      if(i>=0) state.doneTasks.splice(i,1); else state.doneTasks.push(id);
+      save(); renderTracker(); renderDash();
+    }));
+
+    const done=state.doneTasks.length, total=TASKS.length;
+    $('prog-label').textContent = done+' of '+total+' done';
+    $('prog-fill').style.width = Math.round(done/total*100)+'%';
+  }
+
+  // ── RENDER DASHBOARD ──
+  function renderDash(){
+    const b=state.budget, r=0.07/12;
+    const lisaC30=b.lisa*30, lisaB30=lisaC30*0.25, cash30=b.cashisa*30;
+    const homeDep=lisaC30+lisaB30+cash30;
+    const btlDep=(b.cashisa+b.rent)*30;
+    const ss60=b.ssisa>0?b.ssisa*((Math.pow(1+r,60)-1)/r):0;
+    const networth=homeDep+btlDep+ss60;
+
+    $('dash-networth').textContent='£'+fmt(networth);
+    const fixedKeys=['rent','bills','ctax','food','insurance','petrol','carmaint','phone','subs'];
+    const saveKeys=['lisa','cashisa','ssisa','common'];
+    const inc=state.balances.income||b.income;
+    const fixed=fixedKeys.reduce((s,k)=>s+b[k],0);
+    const saved=saveKeys.reduce((s,k)=>s+b[k],0);
+    $('dash-saverate').textContent='£'+fmt(saved);
+    $('dash-disposable').textContent='£'+fmt(inc-fixed-saved);
+
+    const done=state.doneTasks.length, total=TASKS.length;
+    $('dash-progress').textContent=Math.round(done/total*100)+'%';
+
+    // next 3 undone
+    const next=TASKS.filter(t=>!state.doneTasks.includes(t.id)).slice(0,3);
+    $('dash-next').innerHTML = next.length ? next.map(t=>`<div class="mini-action"><span class="mini-dot"></span><div><b>${t.text}</b> · ${t.when}</div></div>`).join('') : '<div class="mini-action" style="color:var(--green)">✓ All actions done. Time to plan year 2.</div>';
+
+    // balances
+    const bal=state.balances;
+    $('dash-bal-lisa').textContent='£'+fmt(bal.lisa);
+    $('dash-bal-cash').textContent='£'+fmt(bal.cash);
+    $('dash-bal-ss').textContent='£'+fmt(bal.ss);
+    $('dash-bal-total').textContent='£'+fmt(bal.lisa+bal.cash+bal.ss);
+  }
+
+  // ── BALANCES INPUTS ──
+  function initBalances(){
+    const map={'in-lisa':'lisa','in-cash':'cash','in-ss':'ss','in-common':'common','in-income':'income'};
+    Object.entries(map).forEach(([id,key])=>{
+      const el=$(id);
+      if(state.balances[key]) el.value=state.balances[key];
+      el.addEventListener('input',()=>{
+        state.balances[key]=parseFloat(el.value)||0;
+        save(); renderDash();
+      });
+    });
+    $('clear-data').addEventListener('click',()=>{
+      if(confirm('Clear all saved data and reset to defaults?')){
+        localStorage.removeItem(STORE_KEY);
+        location.reload();
+      }
+    });
+  }
+
+  // ── NAV ──
+  function initNav(){
+    const titles = {
+      dash:['COMMON · DASHBOARD','FIVE YEAR<br><em>PLAN</em>'],
+      finance:['COMMON · BUDGET','MONTHLY<br><em>BUDGET</em>'],
+      timeline:['COMMON · TIMELINE','SAVINGS<br><em>TIMELINE</em>'],
+      tracker:['COMMON · ACTIONS','ACTION<br><em>PLAN</em>'],
+      balances:['COMMON · BALANCES','YOUR<br><em>NUMBERS</em>']
+    };
+    document.querySelectorAll('.nav-btn').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const view=btn.dataset.view;
+        document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+        btn.classList.add('active');
+        $('view-'+view).classList.add('active');
+        $('hdr-tag').textContent = titles[view][0];
+        $('hdr-title').innerHTML = titles[view][1];
+        $('summary-bar').classList.toggle('show', view==='finance');
+        window.scrollTo(0,0);
+        if(view==='dash') renderDash();
+        if(view==='timeline') renderTimeline();
+        if(view==='tracker') renderTracker();
+      });
+    });
+  }
+
+  // ── FINANCE SLIDER LISTENERS ──
+  function initFinance(){
+    $('income').addEventListener('input',e=>{ state.budget.income=+e.target.value; renderFinance(); save(); });
+    ['rent','bills','ctax','food','insurance','petrol','carmaint','phone','subs','lisa','cashisa','ssisa','common'].forEach(k=>{
+      const inp=getSlider(k);
+      inp.addEventListener('input',e=>{ state.budget[k]=+e.target.value; renderFinance(); save(); });
+    });
+    $('reset').addEventListener('click',()=>{
+      state.budget={income:3500,rent:800,bills:110,ctax:80,food:200,insurance:110,petrol:100,carmaint:65,phone:20,subs:25,lisa:333,cashisa:492,ssisa:300,common:100};
+      renderFinance(); renderTimeline(); renderDash(); save();
+    });
+  }
+
+  // ── INIT ──
+  load();
+  initNav();
+  initFinance();
+  initBalances();
+  renderFinance();
+  renderTimeline();
+  renderTracker();
+  renderDash();
+
+  // register service worker
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').catch(e=>console.warn('SW failed',e));
+  }
+})();
+</script>
+</body>
+</html>
